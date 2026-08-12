@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nemo — AI Workspace</title>
+<style>
+  :root{
+    --bg: #0b0b10;
+    --bg-elev: #12121a;
+    --bg-card: #16161f;
+    --border: #24242f;
+    --border-soft: #1c1c26;
+    --text: #f2f2f5;
+    --text-dim: #9a9aa8;
+    --text-faint: #5f5f6d;
+    --accent-1: #7c5cff;
+    --accent-2: #a855f7;
+    --accent-grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    --online: #34d399;
+    --error: #ef4444;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; background: var(--bg); color: var(--text); height:100%; overflow:hidden; }
+  button{ font-family: inherit; cursor:pointer; }
+  input, textarea{ font-family: inherit; }
+
+  .app{ display:flex; height:100vh; width:100vw; }
+
+  /* AUTH SCREEN */
+  .auth-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+
+  .auth-container {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    max-width: 380px;
+    width: 100%;
+  }
+
+  .auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .auth-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 18px rgba(124,92,255,.35);
+  }
+
+  .auth-brand-mark svg { width: 20px; height: 20px; }
+  .auth-brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+
+  .auth-form h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+
+  .auth-form p {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-dim);
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .form-group input::placeholder { color: var(--text-faint); }
+  .form-group input:focus { outline: none; border-color: var(--accent-1); }
+
+  .auth-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--accent-grad);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(124,92,255,.25);
+    transition: transform .15s ease;
+  }
+
+  .auth-btn:hover { transform: translateY(-1px); }
+  .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .auth-toggle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .auth-toggle a {
+    color: var(--accent-1);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .auth-toggle a:hover { text-decoration: underline; }
+
+  .error-msg {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  /* MAIN APP */
+  .main-app {
+    width: 100%;
+    display: flex;
+    height: 100vh;
+  }
+
+  .sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 18px rgba(124,92,255,.35);
+  }
+
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand-title { font-size: 16px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: var(--text-dim); }
+
+  .new-chat-btn {
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--accent-grad);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(124,92,255,.25);
+  }
+
+  .new-chat-btn:hover { transform: translateY(-1px); }
+  .new-chat-btn .left { display: flex; align-items: center; gap: 8px; }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 18px;
+  }
+
+  .search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .search-box input::placeholder { color: var(--text-faint); }
+
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-right: -8px;
+    padding-right: 8px;
+  }
+
+  .chat-list::-webkit-scrollbar { width: 6px; }
+  .chat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-faint);
+    margin: 14px 4px 6px;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-size: 13px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  .chat-item:hover { background: var(--bg-card); color: var(--text); }
+  .chat-item.active {
+    background: linear-gradient(90deg, rgba(124,92,255,.18), rgba(168,85,247,.06));
+    border-color: rgba(124,92,255,.35);
+    color: var(--text);
+  }
+
+  .chat-item .left { display: flex; align-items: center; gap: 9px; overflow: hidden; }
+  .chat-item .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sidebar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 14px;
+    margin-top: 10px;
+  }
+
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-email { font-size: 11px; color: var(--text-faint); }
+
+  .logout-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .logout-btn:hover { background: var(--bg-card); color: var(--text); }
+
+  /* MAIN CONTENT */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .topbar h1 { font-size: 19px; margin: 0; font-weight: 700; }
+  .topbar .subtitle { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+  .status { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-dim); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content::-webkit-scrollbar { width: 8px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+
+  .welcome-mark {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 30% 20%, rgba(168,85,247,.35), transparent 60%), var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    box-shadow: 0 0 60px rgba(124,92,255,.25);
+  }
+
+  .welcome-mark svg { width: 34px; height: 34px; }
+  .welcome h2 { font-size: 34px; margin: 0 0 8px; font-weight: 700; }
+  .welcome p.tag { font-size: 16px; color: var(--text-dim); margin: 0 0 36px; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 16px;
+    max-width: 1000px;
+    width: 100%;
+    padding: 0 8px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform .15s ease;
+    min-height: 168px;
+    cursor: pointer;
+  }
+
+  .card:hover { transform: translateY(-3px); border-color: rgba(124,92,255,.45); }
+  .card .icon { width: 32px; height: 32px; color: #b79cff; }
+  .card h3 { font-size: 15px; margin: 2px 0 0; font-weight: 700; }
+  .card p { font-size: 13px; color: var(--text-dim); margin: 0; line-height: 1.5; flex: 1; }
+
+  .thread {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px 10%;
+    max-width: 100%;
+  }
+
+  .msg {
+    display: flex;
+    gap: 14px;
+    max-width: 780px;
+  }
+
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg .avatar-sm { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; }
+  .msg.ai .avatar-sm { background: var(--accent-grad); }
+  .msg.user .avatar-sm { background: #2a2a38; color: #c9c9d6; }
+
+  .bubble {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .msg.user .bubble {
+    background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(168,85,247,.14));
+    border-color: rgba(124,92,255,.3);
+  }
+
+  .typing { display: flex; gap: 4px; padding: 4px 2px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); animation: blink 1.2s infinite ease-in-out; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100%{ opacity: .25; } 40%{ opacity: 1; } }
+
+  .composer-wrap {
+    padding: 18px 10% 22px;
+  }
+
+  .composer {
+    border: 1px solid rgba(124,92,255,.4);
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px 12px;
+    box-shadow: 0 0 0 4px rgba(124,92,255,.06);
+  }
+
+  .composer textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14.5px;
+    resize: none;
+    max-height: 160px;
+    line-height: 1.5;
+  }
+
+  .composer textarea::placeholder { color: var(--text-faint); }
+
+  .composer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .composer-left { display: flex; align-items: center; gap: 8px; }
+  .round-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-dim); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .round-btn:hover { background: var(--bg-card); color: var(--text); }
+
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-grad);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(124,92,255,.35);
+    cursor: pointer;
+  }
+
+  .send-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .send-btn:not(:disabled):hover { transform: translateY(-1px); }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-faint);
+    padding-bottom: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .sidebar { position: fixed; z-index: 20; height: 100vh; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen" style="display:none;">
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="auth-brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2z" fill="white"/></svg>
+      </div>
+      <h1>Nemo</h1>
+    </div>
+
+    <div class="auth-form" id="authForm">
+      <div id="errorMsg" class="error-msg" style="display:none;"></div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <h2>Welcome Back</h2>
+        <p>Sign in to continue to your workspace</p>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" />
+        </div>
+        <button class="auth-btn" id="loginBtn">Sign In</button>
+        <div class="auth-toggle">
+          Don't have an account? <a onclick="toggleAuthForm()">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" style="display:none;">
+        <h2>Create Account</h2>
+        <p>Join Nemo to start building</p>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="registerName" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="registerEmail" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="registerPassword" placeholder="••••••••" />
+        </div>
+        <button class="auth-btn" id="registerBtn">Create Account</button>
+        <div class="auth-toggle">
+          Already have an account? <a onclick="toggleAuthForm()">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-app" id="mainApp" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-left">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2z" fill="white"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Nemo</div>
+          <div class="brand-sub">AI Workspace</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="new-chat-btn" id="newChatBtn">
+      <span class="left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        New Chat
+      </span>
+    </button>
+
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search chats..." />
+    </div>
+
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">U</div>
+        <div>
+          <div class="user-name" id="userName">User</div>
+          <div class="user-email" id="userEmail">user@example.com</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topbarTitle">Nemo</h1>
+        <div class="subtitle">Think. Build. Create.</div>
+      </div>
+      <div class="status"><span class="status-dot"></span> AI Online</div>
+    </div>
+
+    <div class="content" id="content"></div>
+
+    <div class="composer-wrap" id="composerWrap">
+      <div class="composer">
+        <textarea id="messageInput" rows="1" placeholder="Message Nemo..."></textarea>
+        <div class="composer-row">
+          <div class="composer-left">
+            <button class="round-btn" title="Attach file">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+          </div>
+          <div class="composer-right">
+            <button class="send-btn" id="sendBtn" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="disclaimer">Nemo can make mistakes. Please verify important information.</div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  const API_URL = '/api';  // Changed from http://localhost:5000/api
+  let token = localStorage.getItem('token');
+  let currentUser = null;
+  let activeChatId = null;
+  let chats = [];
+
+  // ---------- AUTH ----------
+  function toggleAuthForm() {
+    document.getElementById('loginForm').style.display = 
+      document.getElementById('loginForm').style.display === 'none' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = 
+      document.getElementById('registerForm').style.display === 'none' ? 'block' : 'none';
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  async function register() {
+    const name = document.getElementById('registerName').value.trim();
+    const email = document.getElementById('registerEmail').value.trim();
+    const password = document.getElementById('registerPassword').value;
+
+    if (!name || !email || !password) {
+      showAuthError('All fields required');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('token', token);
+      showMainApp();
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) {
+      showAuthError('Email and password required');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('token', token);
+      showMainApp();
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  }
+
+  function showAuthError(msg) {
+    const errorEl = document.getElementById('errorMsg');
+    errorEl.textContent = msg;
+    errorEl.style.display = 'block';
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('registerBtn').addEventListener('click', register);
+
+  // ---------- MAIN APP ----------
+ function showMainApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('userName').textContent = currentUser.name;
+  document.getElementById('userEmail').textContent = currentUser.email;
+  document.getElementById('userAvatar').textContent = currentUser.name[0].toUpperCase();
+  
+  // Show loading message
+  const contentEl = document.getElementById('content');
+  contentEl.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-dim);">Loading chats...</div>';
+  
+  loadChats();
+  
+  // Auto-create first chat if none exist
+  setTimeout(() => {
+    if (chats.length === 0) {
+      createNewChat();
+    } else {
+      renderWelcome();
+    }
+  }, 500);
+}
+
+  async function loadChats() {
+  try {
+    console.log('Loading chats...');
+    const res = await fetch(`${API_URL}/chats`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!res.ok) throw new Error('Failed to load chats');
+    chats = await res.json();
+    console.log('Chats loaded:', chats);
+    renderChatList();
+  } catch (err) {
+    console.error(err);
+    const contentEl = document.getElementById('content');
+    contentEl.innerHTML = '<div style="padding:40px; text-align:center; color:var(--error);">Error loading chats</div>';
+  }
+}
+
+  function renderChatList(filter = '') {
+    const chatListEl = document.getElementById('chatList');
+    chatListEl.innerHTML = '';
+
+    const filtered = chats.filter(c => 
+      c.title.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    if (filtered.length === 0) {
+      chatListEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-faint); font-size:13px;">No chats yet</div>';
+      return;
+    }
+
+    filtered.forEach(chat => {
+      const el = document.createElement('div');
+      el.className = 'chat-item' + (chat._id === activeChatId ? ' active' : '');
+      el.innerHTML = `
+        <div class="left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span class="title">${chat.title}</span>
+        </div>
+      `;
+      el.addEventListener('click', () => selectChat(chat._id));
+      chatListEl.appendChild(el);
+    });
+  }
+
+  function selectChat(chatId) {
+    activeChatId = chatId;
+    const chat = chats.find(c => c._id === chatId);
+    renderChatList();
+    document.getElementById('topbarTitle').textContent = chat.title;
+    loadConversation(chatId);
+  }
+
+  async function loadConversation(chatId) {
+    try {
+      const res = await fetch(`${API_URL}/messages/${chatId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!res.ok) throw new Error('Failed to load messages');
+      const messages = await res.json();
+      renderConversation(messages);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function renderConversation(messages) {
+    const contentEl = document.getElementById('content');
+    if (messages.length === 0) {
+      renderWelcome();
+      return;
+    }
+
+    contentEl.innerHTML = '<div class="thread" id="thread"></div>';
+    const thread = document.getElementById('thread');
+    messages.forEach(m => {
+      appendMessageEl(thread, m.role, m.text);
+    });
+    contentEl.scrollTop = contentEl.scrollHeight;
+  }
+
+  function appendMessageEl(thread, role, text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    wrap.innerHTML = `
+      <div class="avatar-sm">${role === 'ai' ? '✨' : 'N'}</div>
+      <div class="bubble">${escapeHtml(text)}</div>
+    `;
+    thread.appendChild(wrap);
+  }
+
+  function renderWelcome() {
+    const contentEl = document.getElementById('content');
+    contentEl.innerHTML = `
+      <div class="welcome">
+        <div class="welcome-mark">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2z" fill="white"/></svg>
+        </div>
+        <h2>Good evening, ${currentUser.name.split(' ')[0]} 👋</h2>
+        <p class="tag">How can I help you today?</p>
+        <div class="cards" id="suggestionCards"></div>
+      </div>
+    `;
+
+    const cardsData = [
+      { title: "Build an App", desc: "Generate a full-stack application with modern tools.", prompt: "Help me build a full-stack app" },
+      { title: "Explain Code", desc: "Understand and debug code with step-by-step explanations.", prompt: "Can you explain this code?" },
+      { title: "Brainstorm Ideas", desc: "Get creative ideas for your next project.", prompt: "Help me brainstorm ideas" },
+      { title: "Learn Something", desc: "Learn new concepts and technologies.", prompt: "Teach me something new" },
+    ];
+
+    const cardsWrap = document.getElementById('suggestionCards');
+    cardsData.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `<h3>${c.title}</h3><p>${c.desc}</p>`;
+      el.addEventListener('click', () => {
+        document.getElementById('messageInput').value = c.prompt;
+        autoGrow();
+        toggleSend();
+      });
+      cardsWrap.appendChild(el);
+    });
+  }
+
+  async function createNewChat() {
+    try {
+      const res = await fetch(`${API_URL}/chats`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ title: 'New Chat' })
+      });
+
+      if (!res.ok) throw new Error('Failed to create chat');
+      const chat = await res.json();
+      chats.unshift(chat);
+      selectChat(chat._id);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function autoGrow() {
+    const input = document.getElementById('messageInput');
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+
+  function toggleSend() {
+    const sendBtn = document.getElementById('sendBtn');
+    const input = document.getElementById('messageInput');
+    sendBtn.disabled = input.value.trim().length === 0;
+  }
+
+  async function sendMessage() {
+    const text = document.getElementById('messageInput').value.trim();
+    if (!text || !activeChatId) return;
+
+    // Update chat title if first message
+    const chat = chats.find(c => c._id === activeChatId);
+    if (chat.title === 'New Chat') {
+      const newTitle = text.slice(0, 40) + (text.length > 40 ? '...' : '');
+      try {
+        await fetch(`${API_URL}/chats/${activeChatId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ title: newTitle })
+        });
+        chat.title = newTitle;
+        document.getElementById('topbarTitle').textContent = newTitle;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Clear input
+    document.getElementById('messageInput').value = '';
+    autoGrow();
+    toggleSend();
+
+    // Load current messages
+    await loadConversation(activeChatId);
+
+    // Show typing indicator
+    const contentEl = document.getElementById('content');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'msg ai';
+    typingDiv.innerHTML = `
+      <div class="avatar-sm">✨</div>
+      <div class="bubble typing"><span></span><span></span><span></span></div>
+    `;
+    contentEl.appendChild(typingDiv);
+    contentEl.scrollTop = contentEl.scrollHeight;
+
+    // Send message
+    try {
+      const res = await fetch(`${API_URL}/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ chatId: activeChatId, text })
+      });
+
+      if (!res.ok) throw new Error('Failed to send message');
+      
+      // Reload conversation
+      await loadConversation(activeChatId);
+    } catch (err) {
+      console.error(err);
+      typingDiv.innerHTML = `<div style="color: var(--error);">Error: ${err.message}</div>`;
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ---------- EVENT LISTENERS ----------
+  document.getElementById('newChatBtn').addEventListener('click', createNewChat);
+  document.getElementById('messageInput').addEventListener('input', () => { autoGrow(); toggleSend(); });
+  document.getElementById('messageInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('searchInput').addEventListener('input', (e) => renderChatList(e.target.value));
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('token');
+    token = null;
+    currentUser = null;
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+  });
+
+  // ---------- INIT ----------
+  if (token) {
+    // Try to load user data - simplified, just show main app
+    currentUser = { name: 'User', email: 'user@example.com', id: '' };
+    showMainApp();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+</script>
+
+</body>
+</html>
